@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Notas Bíblicas 9:16</title>
+
+<style>
+body {
+    margin:0;
+    background:#0f172a;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:'Segoe UI', sans-serif;
+}
+
+/* CONTAINER 9:16 */
+.app {
+    width:360px;
+    height:640px; /* proporção 9:16 */
+    background:#020617;
+    display:flex;
+    flex-direction:column;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 0 20px rgba(0,0,0,0.5);
+    color:#fff;
+}
+
+/* HEADER */
+header {
+    padding:10px;
+    text-align:center;
+    background:#020617;
+    font-size:16px;
+    border-bottom:1px solid #1e293b;
+}
+
+/* BUSCA */
+.topo {
+    padding:10px;
+    display:flex;
+    gap:5px;
+}
+
+.topo input {
+    flex:1;
+    padding:8px;
+    border:none;
+    border-radius:6px;
+}
+
+.topo button {
+    padding:8px;
+    border:none;
+    border-radius:6px;
+    background:#22c55e;
+    color:#fff;
+}
+
+/* RESULTADO */
+.result {
+    padding:8px;
+    background:#1e293b;
+    max-height:80px;
+    overflow:auto;
+    font-size:13px;
+}
+
+/* EDITOR */
+.editor-container {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:8px;
+}
+
+.toolbar {
+    margin-bottom:5px;
+}
+
+.toolbar button {
+    background:#334155;
+    border:none;
+    padding:6px;
+    margin-right:4px;
+    border-radius:5px;
+    color:#fff;
+    font-size:12px;
+}
+
+.editor {
+    flex:1;
+    background:#020617;
+    border-radius:10px;
+    padding:10px;
+    overflow:auto;
+    font-size:14px;
+}
+
+/* FOOTER */
+.footer {
+    padding:8px;
+    display:flex;
+    gap:5px;
+    border-top:1px solid #1e293b;
+}
+
+.footer input {
+    flex:1;
+    padding:8px;
+    border:none;
+    border-radius:6px;
+}
+
+.footer button {
+    padding:8px;
+    border:none;
+    border-radius:6px;
+    background:#22c55e;
+    color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>📖 Notas Bíblicas</header>
+
+<!-- BUSCA -->
+<div class="topo">
+<input type="text" id="ref" placeholder="João 3:16">
+<button onclick="buscar()">Buscar</button>
+<button onclick="colar()">Colar</button>
+</div>
+
+<div id="resultado" class="result"></div>
+
+<!-- EDITOR -->
+<div class="editor-container">
+
+<div class="toolbar">
+<button onclick="cmd('bold')">B</button>
+<button onclick="cmd('italic')">I</button>
+<button onclick="cmd('underline')">U</button>
+</div>
+
+<div id="editor" contenteditable="true" class="editor"></div>
+
+</div>
+
+<!-- RODAPÉ -->
+<div class="footer">
+<input type="text" id="titulo" placeholder="Título">
+<button onclick="salvar()">Salvar</button>
+<button onclick="limpar()">Limpar</button>
+</div>
+
+</div>
+
+<script>
+
+/* BUSCAR */
+async function buscar(){
+    let ref = document.getElementById("ref").value;
+
+    if(!ref){
+        resultado.innerHTML = "Digite uma referência.";
+        return;
+    }
+
+    resultado.innerHTML = "Buscando...";
+
+    try {
+        let res = await fetch(`https://bible-api.com/${ref}?translation=almeida`);
+        let data = await res.json();
+
+        if(data.text){
+            resultado.innerHTML = `<b>${data.reference}</b><br>${data.text}`;
+        } else {
+            resultado.innerHTML = "Não encontrado.";
+        }
+    } catch {
+        resultado.innerHTML = "Erro.";
+    }
+}
+
+/* EDITOR */
+function cmd(c){
+    document.execCommand(c,false,null);
+}
+
+/* COLAR */
+function colar(){
+    editor.innerHTML += "<br><br>" + resultado.innerHTML;
+}
+
+/* SALVAR */
+function salvar(){
+    let titulo = document.getElementById("titulo").value;
+
+    if(!titulo){
+        alert("Digite um título!");
+        return;
+    }
+
+    localStorage.setItem(titulo, editor.innerHTML);
+    alert("Salvo!");
+}
+
+/* LIMPAR */
+function limpar(){
+    editor.innerHTML = "";
+}
+
+</script>
+
+</body>
+</html>
